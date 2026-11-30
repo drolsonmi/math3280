@@ -13,6 +13,7 @@ MathJax = {
 # Logistic Regression
 Reading
 * Geron, Chapter 4 (pages 142-151)
+* James et. al., 4.3 Logistic Regression
 
 Gradient Descent can also be used in Logistic Regression.
 
@@ -24,36 +25,49 @@ Logistic Regression is a *classification* model - it can be used to predict cate
 
 ## How Logistic Regression works
 Like linear regression, there is a linear equation used in the prediction.
-$$f(x) = \theta_0 + \theta_1x + \dots = \vec{\theta}\cdot \vec{x}$$
 
-Unlike linear regression, however, a function is applied to this linear equation. Specifically, we apply the linear equation to a __logit__ function.
+$$f(X) = \beta_0 + \beta_1x_1 + \beta_2x_2 + \dots = \vec{\beta}\cdot \vec{x}$$
 
-$$\ln\left(\frac{p'}{1-p'}\right) = f(x)$$
+Unlike linear regression, however, a function is applied to this linear equation. Specifically, we apply the linear equation to a __logistic function__.
 
-$$\frac{p'}{1-p'} = e^{f(x)}$$
+$$p(X) = \frac{e^{f(X)}}{1 + e^{f(X)}}$$
 
-$$p' = (1-p')e^{f(x)}$$
+$$\to \qquad p(X)(1 + e^{f(X)}) = e^{f(X)}  \qquad \to \qquad p(X) + p(X)e^{f(X)} = e^{f(X)}$$
 
-$$p'(1+e^{f(x)}) = e^{f(x)}$$
+$$\to \qquad p(X) = e^{f(X)} - p(X)e^{f(X)} \qquad \to \qquad p(X) = (1-p(X))e^{f(X)}$$
 
-$$p' = \frac{e^{f(x)}}{1+e^{f(x)}} = \frac{1}{1+e^{-f(x)}}$$
+$$\to \qquad \frac{p(X)}{1-p(X)} = e^{f(X)} \qquad \to \qquad \ln\left(\frac{p(X)}{1-p(X)}\right) = f(X)$$
 
-> Plot on Desmos
->   * $f(x) = x/(1-x)$
->   * $y = 1/(1+e^f(x))$
+The left-hand side is known as the *log odds* or *logit* function.
+
+Consider the 2D Linear Regression case.
+
+$$\ln\left(\frac{p(X)}{1-p(X)}\right) = e^{\beta_0+\beta_1x}$$
+
+* In Linear Regression, if $x$ increases by 1, then $Y$ increases by adding $\beta_1$
+* In Logistic Regression, if $X$ increases by 1, then the logit function increases by a factor of $e^{\beta_1}$
+
+## Making Predictions from the Logistic Regression equation
+
+$$p(X) = \frac{e^{f(x)}}{1+e^{f(x)}} = \frac{1}{1+e^{-f(x)}}$$
+
 
 Our predictions are calculated as a probability based on the sigmoid function:
 
-$$p' = \sigma (\vec{\theta} \cdot \vec{x}) = \frac{1}{1+e^{-\theta_0-\theta_1x}}$$
+$$p = \sigma (\vec{\beta} \cdot \vec{x}) = \frac{1}{1+e^{-\beta_0-\beta_1x}}$$
 
-> Plot on Desmos and vary $\theta_0$ and $\theta_1$
+> Plot on Desmos
+>   * $f(x) = \beta_0 + \beta_1x$
+>   * $y = 1/(1+e^f(x))$
+>   * See how these functions change as $a$ and $b$ change
 
-* If $\theta_0$ varies, the position of the transition changes
-* If $\theta_1$ varies, the steepness of the transition changes
-    * Sigmoid reverses direction if $\theta_1<0$
 
+* If $\beta_0$ varies, the position of the transition changes
+* If $\beta_1$ varies, the steepness of the transition changes
+    * Sigmoid reverses direction if $\beta_1<0$
 
-What do we use for $\theta_0$ and $\theta_1$?
+## Training the Logistic Regression model
+What do we use for $\beta_0$ and $\beta_1$?
 * Random numbers
 * Use Gradient Descent to fine-tune
 
@@ -61,7 +75,7 @@ For Gradient Descent, we need a loss function
 
 ## The Log-Loss Function
 Our Loss Function (sometimes called a Cost Function) is based on this piecewise function for an individual prediction:
-$$c(\vec{\theta}) = \begin{cases}-\log(p') & \text{if }y=1 \\ -log(1-p') & \text{if }y = 0\end{cases}$$
+$$L(\vec{\beta}) = \begin{cases}-\log(p(X)) & \text{if }y=1 \\ -log(1-p(X)) & \text{if }y = 0\end{cases}$$
 
 > Plot on Desmos
 > ```python
@@ -71,19 +85,19 @@ $$c(\vec{\theta}) = \begin{cases}-\log(p') & \text{if }y=1 \\ -log(1-p') & \text
 > y = -log(1-p(x))
 > ```
 
-* If $y=1$, then $-log(p')$ drops to 0 as x increases
-* If $y=0$, then $-log(1-p')$ drops to 0 as x decreases
+* If $y=1$, then $-log(p(X))$ drops to 0 as x increases
+* If $y=0$, then $-log(1-p(X))$ drops to 0 as x decreases
 
 The Loss function itself combines these relationships:
 
-$$J(\vec{\theta}) = -\frac{1}{m}\sum \left[y_i \log(p'_i) + (1-y_i) \log(1-p'_i)\right]$$
+$$J(\vec{\beta}) = -\frac{1}{m}\sum \left[y_i \log(p'_i) + (1-y_i) \log(1-p'_i)\right]$$
 
 This is the function we want to minimize. So, we update our model using Gradient Descent:
 
-$$\vec{\theta}_{i+1} = \vec{\theta}_i - \eta\nabla J(\vec{\theta}_i)$$
+$$\vec{\beta}_{i+1} = \vec{\beta}_i - \eta\nabla J(\vec{\beta}_i)$$
 
 Working out the partial derivatives:
 
-$$\frac{\partial J}{\partial \theta_0} = \frac{1}{m} \sum_i \left(\sigma(\vec{\theta}\cdot\vec{x}_i) - y_i\right) \qquad \frac{\partial J}{\partial \theta_1} = \frac{1}{m} \sum_i \left(\sigma(\vec{\theta}\cdot\vec{x}_i) - y_i\right)x_i$$
+$$\frac{\partial J}{\partial \beta_0} = \frac{1}{m} \sum_i \left(\sigma(\vec{\beta}\cdot\vec{x}_i) - y_i\right) \qquad \frac{\partial J}{\partial \beta_1} = \frac{1}{m} \sum_i \left(\sigma(\vec{\beta}\cdot\vec{x}_i) - y_i\right)x_i$$
 
-> Examples in ./Code/14_LogisticRegression.ipynb
+> Example using Iris flower dataset in [./Code/14_LogisticRegression.ipynb](https://github.com/drolsonmi/math3280/blob/master/Notes/Code/14_LogisticRegression.ipynb)

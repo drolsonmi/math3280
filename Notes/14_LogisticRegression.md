@@ -42,10 +42,10 @@ The left-hand side is known as the *log odds* or *logit* function.
 
 Consider the 2D Linear Regression case.
 
-$$\ln\left(\frac{p(X)}{1-p(X)}\right) = e^{\beta_0+\beta_1x}$$
+$$\ln\left(\frac{p(X)}{1 - p(X)}\right) = \beta_0 + \beta_1 x$$
 
 * In Linear Regression, if $x$ increases by 1, then $Y$ increases by adding $\beta_1$
-* In Logistic Regression, if $X$ increases by 1, then the logit function increases by a factor of $e^{\beta_1}$
+* In Logistic Regression, if $X$ increases by 1, then the logit function increases by adding $\beta_1$, which means the odds are multiplied by a factor of $e^{\beta_1}$
 
 ## Making Predictions from the Logistic Regression equation
 

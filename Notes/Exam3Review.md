@@ -56,25 +56,36 @@ $$X = U\Sigma V^T$$
 * __Unitary transformations__ only rotate the space; they keep lengths and angles ($\left<x,y\right> = \left<Ux,Uy\right>$), like a constellation moving across the sky.
 * __Geometric picture:__ $X$ maps a sphere onto an ellipsoid. The singular values are the lengths of its axes; $U$ gives its orientation.
 
-### Economy SVD `#Outcome1`
+### Economy SVD 
+`#Outcome1`
+
 When $n > m$, columns $u_{m+1}, \dots, u_n$ of $U$ are only ever multiplied by the zero rows of $\Sigma$, so they don't contribute. Drop them:
+
 $$X = \hat{U}\hat{\Sigma}V^T \qquad \hat{U}: n\times m \qquad \hat{\Sigma}: m\times m \qquad V: m\times m$$
+
 * __Why no information is lost:__ the removed columns were multiplied by zeros, so the product is exactly the same $X$, with much less storage.
 * $\hat{U}^T\hat{U} = \mathbb{I}$, but $\hat{U}\hat{U}^T \ne \mathbb{I}$ (since $\hat{U}$ is no longer square).
 
-### Rank-$r$ approximation `#Outcome1` `#Outcome4`
+### Rank-$r$ approximation 
+`#Outcome1` `#Outcome4`
+
 $$X = \sigma_1 u_1 v_1^T + \sigma_2 u_2 v_2^T + \dots + \sigma_m u_m v_m^T$$
+
 * Each $u_iv_i^T$ is an outer product (an $n\times m$ matrix). Since $\sigma_1$ is largest, the first terms carry the most information.
 * Keep only the first $r$ terms (first $r$ columns of $U$, upper-left $r\times r$ of $\Sigma$, first $r$ rows of $V^T$): $X \approx \tilde{U}\tilde{\Sigma}\tilde{V}^T$. $r$ is the __rank__.
 * __Eckart–Young Theorem (1936):__ the truncated SVD is the best rank-$r$ approximation of $X$, measured by the __Frobenius norm__ $\lVert A\rVert_F = \sqrt{\sum_{i,j} A_{ij}^2}$.
 
-### Correlation matrices: where $U$ and $V$ come from `#Outcome4`
+### Correlation matrices: where $U$ and $V$ come from 
+`#Outcome4`
+
 * $X^TX V = V\hat{\Sigma}^2$: $V$ holds the eigenvectors of the column-wise correlation matrix $X^TX$
 * $XX^T\hat{U} = \hat{U}\hat{\Sigma}^2$: $\hat{U}$ holds the eigenvectors of the row-wise correlation matrix $XX^T$
 * The singular values are the __square roots of the eigenvalues__ of these matrices
 * Each entry of $X^TX$ is an inner product $x_i^Tx_j$: large means the two columns are highly correlated
 
-### Big data notes `#Outcome1`
+### Big data notes 
+`#Outcome1`
+
 * __Method of snapshots:__ when $X$ is too large for memory, build $X^TX$ one inner product at a time, get $V$ from it, then $\hat{U} = XV\hat{\Sigma}^{-1}$.
 * __Complex transpose__ $X^*$: transpose, then take the complex conjugate of each entry ($X = U\Sigma V^*$). For real data it is just $X^T$.
 
@@ -86,7 +97,9 @@ An image is a matrix of pixel values, so a rank-$r$ SVD can store it with far fe
 4. Keep the first $r$ terms. In class, about 700 of 3000+ singular values restored over 95% of the image.
 
 __Storage__ for a rank-$r$ approximation of an $n\times m$ image ($r$ columns of $U$, $r$ singular values, $r$ rows of $V^T$): `#Outcome1`
+
 $$r(n + m + 1) \quad\text{numbers, instead of}\quad nm$$
+
 * Small $r$ (5, 20): blurry image, little storage. Large $r$: sharp image, less savings. Choose the smallest $r$ that captures enough of the cumulative sum (e.g., 95%).
 * The same idea (UV-decomposition) improved Netflix's recommendations by 7%.
 
@@ -98,7 +111,9 @@ $$r(n + m + 1) \quad\text{numbers, instead of}\quad nm$$
 4. Model the data
 5. Evaluate the model `#Outcome5`
 
-### Types of ML models `#Outcome3`
+### Types of ML models 
+`#Outcome3`
+
 Three ways to categorize every model: supervision, online vs. batch learning, and instance-based vs. model-based. This semester we focused on __supervision__: does the training data have labels?
 
 | Supervision | Training data | Output | Task | Example algorithms |
@@ -113,7 +128,9 @@ Three ways to categorize every model: supervision, online vs. batch learning, an
 * Logistic regression has "regression" in its name, but it is a __classification__ model. `#Outcome3`
 * Grouping customers by purchasing behavior with no labels is __clustering__ (unsupervised). `#Outcome3`
 
-### Evaluating regression models `#Outcome5`
+### Evaluating regression models 
+`#Outcome5`
+
 $y$ = true value, $y'$ = predicted value.
 
 | Metric | Formula | Notes |
@@ -130,7 +147,9 @@ __Is the error good?__ There is no fixed cutoff; compare it to a baseline: `#Out
 * The error on test data should be similar to the error on training data.
 * Check that the error is reasonable for the units.
 
-### Evaluating classification models `#Outcome5`
+### Evaluating classification models 
+`#Outcome5`
+
 Start from the __confusion matrix__ (rows = actual class, columns = predicted class). For one class:
 * __TP:__ the diagonal cell
 * __FP:__ the rest of that class's __column__ (predicted in the class, actually not)
@@ -145,19 +164,25 @@ Start from the __confusion matrix__ (rows = actual class, columns = predicted cl
 
 * Accuracy alone can mislead: with 95 cat images out of 100, guessing "cat" every time gives 95% accuracy and a useless model. `#Outcome5`
 
-### Overfitting vs. underfitting `#Outcome5`
+### Overfitting vs. underfitting 
+`#Outcome5`
+
 * __Underfitting:__ the model is too simple; error is high on both training and test data.
 * __Overfitting:__ the model is so complex it is tailored to the training data (training error can reach 0), so the error on new data rises.
 * Choose the complexity where the error on new (test) data is lowest.
 
 ## 4. Multi-linear Regression
 Linear regression finds the parameters $\Theta$ that best fit the data, written as $X\Theta = Y$: `#Outcome4`
+
 $$\begin{bmatrix}1 & x_{11} & x_{12} & \dots & x_{1m} \\ 1 & x_{21} & x_{22} & \dots & x_{2m} \\ \vdots & \vdots & \vdots & & \vdots \\ 1 & x_{n1} & x_{n2} & \dots & x_{nm}\end{bmatrix}\begin{bmatrix}\theta_0 \\ \theta_1 \\ \vdots \\ \theta_m\end{bmatrix} = \begin{bmatrix}y_1 \\ y_2 \\ \vdots \\ y_n\end{bmatrix}$$
+
 * $\theta_0$ is the __bias__ (y-intercept); $\theta_1,\dots,\theta_m$ are the __parameters__ (slopes), one per variable
 * Each row is one observation (e.g., a heart patient); each column is one variable (age, weight, diet, ...)
 * Two-variable shortcut: $\theta_1 = r\frac{s_y}{s_x}$ and $\theta_0 = \bar{y} - \theta_1\bar{x}$
 
-### Shapes of matrices `#Outcome4`
+### Shapes of matrices 
+`#Outcome4`
+
 We could solve $\Theta = X^{-1}Y$ only if $X$ is square and invertible. Real data is almost never square, and a square $X$ would only fit as many points as it has columns.
 
 | Shape of $A$ in $A\vec{x} = \vec{b}$ | Rows vs. columns | Usual number of solutions |
@@ -168,17 +193,24 @@ We could solve $\Theta = X^{-1}Y$ only if $X$ is square and invertible. Real dat
 
 * One solution iff $\vec{b}\in col(A)$ and $\dim(\ker(A)) = 0$; infinitely many if $\vec{b}\in col(A)$ and $\dim(\ker(A)) \ne 0$; none if $\vec{b}\notin col(A)$.
 
-### The Moore–Penrose pseudo-inverse `#Outcome4`
+### The Moore–Penrose pseudo-inverse 
+`#Outcome4`
+
 $$A = \hat{U}\hat{\Sigma}V^T \quad\Rightarrow\quad \tilde{x} = A^\dagger\vec{b} = V\hat{\Sigma}^{-1}\hat{U}^T\vec{b}$$
+
 * Why it always works: the SVD always exists, $U$ and $V$ are unitary (inverse = transpose), and $\hat{\Sigma}$ is diagonal (inverse = $1/\sigma_i$ on the diagonal).
 * __Overdetermined:__ $\tilde{x}$ is the __least-squares solution__, minimizing $\lVert A\tilde{x} - \vec{b}\rVert_2$.
 * __Underdetermined:__ $\tilde{x}$ is the __minimum-norm solution__, the one with the smallest $\lVert\tilde{x}\rVert_2$.
 * $A\tilde{x} = \hat{U}\hat{U}^T\vec{b}$: the projection of $\vec{b}$ onto the column space of $A$.
 * For regression: $\Theta = X^\dagger Y$.
 
-### Loss-function view (normal equations) `#Outcome4`
+### Loss-function view (normal equations) 
+`#Outcome4`
+
 Minimize $E = \sum(\theta_0 + \theta_1x - y)^2$ by setting each partial derivative to 0:
+
 $$\begin{bmatrix}n & \sum x \\ \sum x & \sum x^2\end{bmatrix}\begin{bmatrix}\theta_0 \\ \theta_1\end{bmatrix} = \begin{bmatrix}\sum y \\ \sum xy\end{bmatrix}$$
+
 Each extra variable adds a row and a column ($\sum x_1x_2$, $\sum x_2y$, ...). For nonlinear models these derivatives get messy, which is why we use gradient descent.
 
 ## 5. Principal Component Analysis
@@ -200,6 +232,7 @@ $$\frac{\sum_{k=1}^r \lambda_k}{\sum_{k=1}^n \lambda_k}$$
 
 ## 6. Gradient Descent
 Gradient descent minimizes a loss function by taking many small steps downhill. Like a boulder rolling down a mountain: the gradient points uphill (steepest ascent), so we step the opposite way. `#Outcome4`
+
 $$x_{i+1} = x_i - \eta\nabla L(x_i)$$
 
 | Symbol | Meaning | Role |
@@ -214,36 +247,50 @@ $$x_{i+1} = x_i - \eta\nabla L(x_i)$$
 * Gradient: $\nabla f = \frac{\partial f}{\partial x}\hat{x} + \frac{\partial f}{\partial y}\hat{y}$. Example: $f(x,y) = \frac{x^2}{3} + x^4 + \frac{y^2}{5}$ gives $\nabla f = \left(\frac{2}{3}x + 4x^3\right)\hat{x} + \frac{2}{5}y\,\hat{y}$.
 * __Why use it instead of solving directly?__ Setting derivatives to 0 works for linear regression, but for nonlinear models (polynomials, exponentials, logistic regression) the equations are messy or impossible to solve. Gradient descent only needs the gradient, scales to many parameters and large datasets, and moves all parameters together in small steps so it doesn't overshoot. `#Outcome1` `#Outcome4`
 
-### Learning rate `#Outcome4`
+### Learning rate 
+`#Outcome4`
+
 * __Too small:__ converges, but very slowly
 * __Too large:__ overshoots the minimum and may fail to converge (diverge)
 * __Plateau:__ the gradient is near 0 on a flat region, so progress stalls
 * __Local minimum:__ it can get stuck in a local minimum instead of the global one. Convex losses like MSE have only one minimum.
 
-### Stochastic gradient descent (SGD) `#Outcome1`
+### Stochastic gradient descent (SGD) 
+`#Outcome1`
+
 * Compute the gradient on a randomly selected fraction of the data each step: faster calculations, but a noisier path.
 * The noise can knock it out of a local minimum, but not usually out of the global minimum.
 
-### When to stop `#Outcome5`
+### When to stop 
+`#Outcome5`
+
 * When $\frac{\partial L}{\partial\theta_k}$ is below a threshold (e.g., 0.05) for every $\theta_k$, or
 * when the MSE or MAE of the partial derivatives stops shrinking.
 
 ## 7. Logistic Regression
 Logistic regression is a __classification__ model: it predicts the __probability__ that an input belongs to a class (yes/no). It applies the sigmoid (logistic) function to a linear equation. `#Outcome3` `#Outcome4`
+
 $$z = \beta_0 + \beta_1x_1 + \dots + \beta_nx_n \qquad\qquad p(x) = \sigma(z) = \frac{1}{1+e^{-z}} = \frac{e^z}{1+e^z}$$
+
 * The output is always between 0 and 1. Predict class 1 when $p \ge 0.5$, which happens when $z \ge 0$.
 * $\beta_0$ shifts where the S-curve transitions; $\beta_1$ sets its steepness. If $\beta_1 < 0$, the curve reverses.
 
 ### Log-odds (logit) `#Outcome4`
+
 $$\ln\left(\frac{p}{1-p}\right) = \beta_0 + \beta_1x$$
+
 * Linear regression: increasing $x$ by 1 __adds__ $\beta_1$ to $y$.
 * Logistic regression: increasing $x$ by 1 adds $\beta_1$ to the log-odds, so the __odds are multiplied by $e^{\beta_1}$__.
 
 ### Training with log-loss and gradient descent `#Outcome4` `#Outcome5`
 For one prediction, the loss is $-\log(p)$ if $y = 1$ and $-\log(1-p)$ if $y = 0$: a confident wrong answer gets a large loss. Over $m$ data points:
+
 $$J(\vec{\beta}) = -\frac{1}{m}\sum_i\left[y_i\log(\hat{p}_i) + (1-y_i)\log(1-\hat{p}_i)\right]$$
+
 Start with random $\beta$'s and update with $\vec{\beta}_{i+1} = \vec{\beta}_i - \eta\nabla J(\vec{\beta}_i)$:
+
 $$\frac{\partial J}{\partial\beta_0} = \frac{1}{m}\sum_i(\hat{p}_i - y_i) \qquad\qquad \frac{\partial J}{\partial\beta_1} = \frac{1}{m}\sum_i(\hat{p}_i - y_i)x_i$$
+
 Evaluate the trained model with a confusion matrix: accuracy, precision, recall and F1. `#Outcome5`
 
 -----

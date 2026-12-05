@@ -60,7 +60,9 @@ Points tagged with a label below support that course learning outcome. Make sure
   * __Cluster:__ several racks connected by another network or switch
   * The software that manages the data is a __distributed file system (DFS)__
 
-### Hardware failure `#Outcome1`
+### Hardware failure
+`#Outcome1`
+
 * A node lasts about 3 years (about 1,000 days)
   * 1,000 nodes → about 1 failure per day
   * 1,000,000 nodes → about 1,000 failures per day
@@ -68,7 +70,9 @@ Points tagged with a label below support that course learning outcome. Make sure
   1. Files must be stored __redundantly__ (multiple copies)
   2. Computations must be divided into __smaller tasks__, so only a failed task restarts, not the whole program
 
-### Distributed File System (DFS) `#Outcome1`
+### Distributed File System (DFS) 
+`#Outcome1`
+
 1. Files are divided into __chunks__ (typically 64 MB)
 2. Each chunk is __replicated__ on different nodes, ideally on __different racks__, so one rack failure doesn't lose every copy
 3. A __master node__ (name node) tracks where every chunk is; the master is also replicated
@@ -77,7 +81,9 @@ Points tagged with a label below support that course learning outcome. Make sure
 * A DFS is best when files are __huge__ (terabytes) and __rarely updated__. Small files don't need distributing, and frequent updates (like daily price changes) make the system complicated.
 
 ## 3. Cluster Computing and SQL
-### MapReduce `#Outcome1`
+### MapReduce 
+`#Outcome1`
+
 MapReduce is the style of computing used with a DFS. Implementations: Google File System (the original), Hadoop (HDFS, open source), Spark, Colossus.
 
 Word-count example:
@@ -92,7 +98,9 @@ The master controller:
 
 Failures: best case, only one Map or Reduce task restarts. Worst case, the node running the master fails and the whole job restarts.
 
-### Matrix-vector multiplication with MapReduce `#Outcome1`
+### Matrix-vector multiplication with MapReduce 
+`#Outcome1`
+
 To compute $M\vec{v} = \vec{x}$ when $M$ is too large for one node:
 * __Map:__ create $\left<i, m_{ij}, v_j\right>$ with the row number $i$ as the key
 * __Group__ by $i$
@@ -102,7 +110,9 @@ $$\begin{bmatrix} 2 & 8 & 14 \\ 4 & 10 & 16 \\ 6 & 12 & 18 \end{bmatrix}\begin{b
 
 If $\vec{v}$ is too large for memory, split $\vec{v}$ and the matching columns of $M$ into stripes as well.
 
-### SQL `#Outcome1`
+### SQL 
+`#Outcome1`
+
 * SQL (Structured Query Language) is the traditional language for databases: faster and more powerful than Python for queries.
 * You can run SQL commands from inside Python.
 
@@ -122,6 +132,7 @@ Spark is a __workflow system__ that extends MapReduce with: `#Outcome1`
 Treat each observation as a vector, then measure how close two observations are. `#Outcome2`
 
 ### Norms
+
 $$\lVert x \rVert_n = \sqrt[n]{\sum_i |x_i|^n}$$
 
 | Norm | Formula | $\vec{y} = (3, 2)$ |
@@ -134,18 +145,27 @@ $$\lVert x \rVert_n = \sqrt[n]{\sum_i |x_i|^n}$$
 * Higher norms give more weight to the largest components; $L_\infty$ keeps only the largest. `#Outcome2`
 * Use absolute values: a negative component still adds distance.
 
-### Dot (inner) product `#Outcome2`
+### Dot (inner) product 
+`#Outcome2`
+
 $$\vec{v}\cdot\vec{w} = \sum_i v_iw_i = \vec{v}^T\vec{w} = \lVert v\rVert_2\lVert w\rVert_2\cos\theta$$
+
 * The result is a number: a projection, how much of one vector points in the direction of the other
 * $\vec{v}\cdot\vec{v} = \lVert v \rVert_2^2$
 * Unit (basis) vector: $\hat{v} = \vec{v}/\lVert v\rVert_2$
 
-### Outer product `#Outcome2`
+### Outer product 
+`#Outcome2`
+
 $$\vec{v}\otimes\vec{w} = \vec{v}\vec{w}^T \qquad \begin{bmatrix} 3 \\ 2\end{bmatrix}\begin{bmatrix}1 & 4\end{bmatrix} = \begin{bmatrix} 3 & 12 \\ 2 & 8\end{bmatrix}$$
+
 The result is a matrix of every product $v_iw_j$.
 
-### Cosine distance `#Outcome2`
+### Cosine distance 
+`#Outcome2`
+
 Compares __direction__ instead of physical distance, so two points far apart can still have similar attributes.
+
 $$\cos\theta = \frac{\vec{x}\cdot\vec{y}}{\lVert x \rVert\lVert y \rVert} \qquad\qquad \theta = \arccos\left(\frac{\vec{x}\cdot\vec{y}}{\lVert x \rVert\lVert y \rVert}\right)$$
 
 | The two points are | $\theta$ | $\cos\theta$ |
@@ -161,21 +181,28 @@ $$\cos\theta = \frac{\vec{x}\cdot\vec{y}}{\lVert x \rVert\lVert y \rVert} \qquad
 * A matrix transforms a vector to a new coordinate system. The __columns of the matrix are the transformed basis vectors__. `#Outcome4`
 * Rotation by 90° counter-clockwise: $R = \begin{bmatrix} 0 & -1 \\ 1 & 0\end{bmatrix}$, so $R\begin{bmatrix}3\\2\end{bmatrix} = \begin{bmatrix}-2\\3\end{bmatrix}$
 
-### Eigenvectors and eigenvalues `#Outcome4`
+### Eigenvectors and eigenvalues 
+`#Outcome4`
+
 * An __eigenvector__ keeps its direction under a transformation; only its length changes: $A\vec{x} = \lambda\vec{x}$
 * $\lambda$ is the __eigenvalue__. Find it by solving $\det(A - \lambda I) = 0$.
 * Example: $K = \begin{bmatrix} 3 & -1 \\ 4 & -2\end{bmatrix}$ has $\lambda = 2$ with $\vec{x} = (1, 1)$ and $\lambda = -1$ with $\vec{x} = (1, 4)$.
 
 ## 6. Linguistic Tools
-### Jaccard similarity and distance `#Outcome2`
+### Jaccard similarity and distance 
+`#Outcome2`
+
 $$J(S,T) = \frac{|S\cap T|}{|S\cup T|} \qquad\qquad \text{Jaccard Distance} = 1 - J(S,T)$$
+
 * $J$ runs from 0 (nothing in common) to 1 (identical); distance flips it (0 = close, 1 = far)
 * $A = \{1, 3, 5\}$, $B = \{3, 4, 5, 6\}$: $J(A,B) = 2/5$
 * __Jaccard bag similarity__ counts repeats; the union is both bags combined: $J_B(A,B) = 2/7$
 * For 0/1 columns, count only the 1's: intersection = rows where both are 1; union = rows where either is 1
 * Uses: similar documents, plagiarism, mirror pages, articles from the same source, collaborative filtering
 
-### Regular Expressions (RegEx) `#Outcome1`
+### Regular Expressions (RegEx) 
+`#Outcome1`
+
 A set of rules that matches patterns in strings: fast find-and-replace and validation of strings, even on large text data. In Python, start the pattern with `r` and use the `re` module.
 
 | Pattern | Meaning |
@@ -194,12 +221,16 @@ A set of rules that matches patterns in strings: fast find-and-replace and valid
 * `apple+` repeats only the e; `(apple)+` repeats the whole word.
 * `re.search()` looks anywhere in the string; `re.match()` only at the start. Also know `re.findall()`, `re.sub()`, `re.split()`.
 
-### TF.IDF `#Outcome2`
+### TF.IDF 
+`#Outcome2`
+
 Finds the words that are important to a document: they appear often in that document but in few documents overall. Common "stop words" like "the" score 0.
+
 $$TF_{ij} = \frac{f_{ij}}{\max_k f_{kj}} \qquad\qquad IDF_i = \log_2\left(\frac{N}{n_i}\right) \qquad\qquad TF.IDF_{ij} = TF_{ij}\times IDF_i$$
+
 * $f_{ij}$ = count of word $i$ in document $j$; divide by the count of the __most frequent word in that document__
-* $N$ = number of documents; $n_i$ = number of documents that contain word $i$
 * A word in every document has $IDF = \log_2(1) = 0$
+* $N$ = number of documents; $n_i$ = number of documents that contain word $i$
 * Calculator tip: $\log_2(x) = \ln(x)/\ln(2)$
 
 ## 7. Hash Functions
@@ -209,7 +240,9 @@ $$TF_{ij} = \frac{f_{ij}}{\max_k f_{kj}} \qquad\qquad IDF_i = \log_2\left(\frac{
 * __Collisions:__ if the bucket is full, move to the next empty bucket. To retrieve, start at the computed bucket and search forward.
 * __Text keys:__ convert to a number first, e.g., add the ASCII codes: 'Jon' = 74 + 111 + 110 = 295, and $295 \bmod 5 = 0$.
 
-### Tips for choosing a hash function `#Outcome1`
+### Tips for choosing a hash function 
+`#Outcome1`
+
 1. Make the array __larger__ than it needs to be: fewer collisions, and shorter searches when they happen.
 2. Make the number of buckets a __prime__ number. If $n$ shares factors with many keys (all even IDs with $n = 10$), only some buckets fill; with $n = 11$, keys spread evenly. Avoid a prime that divides most of your keys.
 3. When you design a hash function, say what the key is, how many buckets you use, and why.

@@ -42,7 +42,9 @@ Points tagged with a label below support that course learning outcome. Make sure
 -----
 
 ## 1. Similarities
-### Shingling `#Outcome2`
+### Shingling 
+`#Outcome2`
+
 * A __$k$-shingle__ is any string of $k$ characters in a document. Compare documents by comparing their sets of shingles with the Jaccard similarity.
 * "John" ($k=2$): {Jo, oh, hn}; "Joan": {Jo, oa, an}; $J = 1/5$
 * Choosing $k$:
@@ -51,17 +53,23 @@ Points tagged with a label below support that course learning outcome. Make sure
   * Rule of thumb: about $20^k$ possible shingles; $k = 5$ for emails, $k = 9$ for long documents
 * Saving space: hash each shingle to a 4-byte integer ($0$ to $2^{32}-1$). __Stop-word shingles__ (a stop word plus the next words, like "could save you") reduce sparsity further. `#Outcome1`
 
-### Characteristic matrix and signatures `#Outcome1`
+### Characteristic matrix and signatures 
+`#Outcome1`
+
 * Shingle sets take about 4 times the space of the documents themselves. With many documents they can't all fit in memory.
 * Represent sets as columns of a 0/1 __characteristic matrix__ (rows = elements, $A_{ij} = 1$ if element $i$ is in set $S_j$). Real data is stored sparsely, as the locations of the 1's.
 * Replace each set with a short __signature__ that still estimates the Jaccard similarity.
 
-### Minhashing `#Outcome2`
+### Minhashing 
+`#Outcome2`
+
 * Permute the rows; the minhash of a column is the first row (in the new order) that has a 1. Repeat $n$ times to build the signature.
 * __Key fact:__ the probability that two columns get the same minhash value equals their Jaccard similarity: $P[h(S_1) = h(S_2)] = \frac{x}{x+y} = J(S_1,S_2)$, where $x$ = rows where both are 1 and $y$ = rows where exactly one is 1.
 * Estimated similarity = fraction of signature rows where the two columns agree. More rows → smaller error.
 
-### Computing minhash signatures in practice `#Outcome2`
+### Computing minhash signatures in practice 
+`#Outcome2`
+
 Permuting rows is too expensive, so use hash functions on the row index:
 1. Set every signature value to a large number (larger than any hash value).
 2. For each row $r$, compute every $h_i(r)$.
@@ -74,7 +82,9 @@ Permuting rows is too expensive, so use hash functions on the row index:
 * Comparing every pair is too slow: 1,000,000 columns means $\binom{1{,}000{,}000}{2} \approx$ half a trillion pairs. `#Outcome1`
 * __LSH:__ split the signature matrix into $b$ __bands__ of $r$ rows. Two columns that match exactly in __at least one band__ are a __candidate pair__; only candidate pairs are compared fully. `#Outcome1` `#Outcome2`
 
-### Probabilities `#Outcome2`
+### Probabilities 
+`#Outcome2`
+
 With $s$ = the Jaccard similarity of two columns:
 * All rows in one band agree: $s^r$
 * At least one row in a band disagrees: $1 - s^r$
@@ -93,8 +103,11 @@ $$P = 1 - (1 - s^r)^b$$
   * Few items: a threshold near 1/2 of the baskets is reasonable; many items: maybe less than 1% of the baskets
 * Applications: related concepts, plagiarism, biomarkers, store promotions, recommendations
 
-### Association rules `#Outcome2` `#Outcome4`
+### Association rules 
+`#Outcome2` `#Outcome4`
+
 $$Confidence(I\to j) = \frac{Support(I\cup\{j\})}{Support(I)}$$
+
 $$Interest(I\to j) = Confidence(I\to j) - \frac{Support(\{j\})}{\#\text{ of baskets}} \qquad\qquad Lift(I\to j) = \frac{Confidence(I\to j)}{Support(\{j\})/\#\text{ of baskets}}$$
 
 | | Interest | Lift |
@@ -109,21 +122,29 @@ Example with 8 baskets {A,B,C}, {B,C,F}, {B,C,D}, {C,D,E}, {B,C,E}, {A,C,D}, {B,
 * $Interest = 2/5 - 4/8 = -0.10$ and $Lift = 0.40/0.50 = 0.80$: {B,C} slightly discourages E
 
 ## 4. Itemset Handling
-### Memory `#Outcome1`
+### Memory 
+`#Outcome1`
+
 * For large companies the baskets don't fit in one computer's memory: use a DFS and MapReduce.
 * Counting pairs: a basket of 20 items has $\binom{20}{2} = 190$ pairs, which is easy. The trouble is counting pairs across all $n$ items.
 
-### Triangular-matrix method `#Outcome1`
+### Triangular-matrix method 
+`#Outcome1`
+
 * Count pair $\{i, j\}$ only when $i < j$ (the pair {A,B} is the same as {B,A}).
 * Store the counts in a 1-D array at index $k = (i-1)\left(n - \frac{i}{2}\right) + j - i$ for $1 \le i < j \le n$.
 * With 4-byte integers: about $2(n-1)^2$ bytes instead of $4n^2$.
 
-### Triples method `#Outcome1`
+### Triples method 
+`#Outcome1`
+
 * Store $[i, j, c]$ (pair and count) only for pairs that __actually occur__, located with a hash function.
 * 12 bytes per occurring pair (vs. 4 bytes per possible pair for the triangular matrix).
 * __Triples is better when fewer than 1/3 of the possible pairs occur__; otherwise the triangular matrix is better.
 
-### A-Priori algorithm `#Outcome1` `#Outcome2`
+### A-Priori algorithm 
+`#Outcome1` `#Outcome2`
+
 * __Monotonicity:__ if an itemset is frequent, __all of its subsets__ are frequent. So a pair containing an infrequent item can't be frequent.
 * __Pass 1:__ count each item; keep the frequent items ($L_1$).
 * __Pass 2:__ in each basket, count only pairs made of frequent items; keep the frequent pairs ($L_2$).
@@ -135,7 +156,9 @@ Example with 8 baskets {A,B,C}, {B,C,F}, {B,C,D}, {C,D,E}, {B,C,E}, {A,C,D}, {B,
 * __Long-tail phenomenon:__ a physical store shelves only popular items, but an online store can offer a huge number of niche items. Users can't browse them all, so they need recommendations to find the ones they want. `#Outcome1`
 * __Utility matrix:__ rows = users, columns = items, entries = ratings. It is very sparse; the goal is to predict the blanks. `#Outcome1` `#Outcome4`
 
-### Content-based recommendations `#Outcome2`
+### Content-based recommendations 
+`#Outcome2`
+
 "Inspired by your browsing history": recommend items whose __features__ match what the user liked.
 1. __Item profile:__ a feature vector for each item (actors, genre, average rating, ...)
 2. __User profile:__ weights for the same features, built from the items the user rated
@@ -150,7 +173,9 @@ Example with 8 baskets {A,B,C}, {B,C,F}, {B,C,D}, {C,D,E}, {B,C,E}, {A,C,D}, {B,
 | Can recommend new or unpopular items | Can't use other users' quality judgments |
 | Can explain itself ("because you liked A...") | No profile for a new user |
 
-### Collaborative filtering `#Outcome2`
+### Collaborative filtering 
+`#Outcome2`
+
 "Customers who bought this item also bought": compare rows (similar users) or columns (similar items) of the utility matrix directly.
 * __Jaccard distance:__ ignores the rating values and works with sparse data, but users with opposite ratings can look similar
 * __Cosine distance:__ easy to compute, but blank entries become 0, which acts like a bad rating
@@ -164,32 +189,48 @@ __Netflix Prize:__ $1,000,000 for beating Netflix's CineMatch by 10%. A UV-decom
 * Early search engines ranked pages by the terms on them, so they were fooled by __term spam__ (keywords repeated in hidden text). PageRank ranks pages by their __links__ instead. `#Outcome4`
 * __Graph terms:__ nodes = pages; directed edges = links. Out-degree = links on a page; in-degree = links into it. __Strongly connected__ = every node can reach every other node.
 
-### Basic PageRank `#Outcome4`
+### Basic PageRank 
+`#Outcome4`
+
 1. Build the __transition matrix $M$__: each __column__ is a starting page and each __row__ is a destination. A page with $k$ out-links gives each destination $1/k$. Each column sums to 1 (__stochastic__).
 2. Start with $\mathbf{v_0}$, all entries $1/n$.
 3. Iterate $\mathbf{v_{i+1}} = M\mathbf{v_i}$. The vector approaches the probability that a random surfer ends up on each page; higher probability = higher rank.
 
-### Dead ends and spider traps `#Outcome4`
+### Dead ends and spider traps 
+`#Outcome4`
+
 * __Dead end:__ a page with no out-links. Its column is all zeros (__substochastic__), so probability leaks out. Fix: drop dead ends (and pages that become dead ends), or use taxation.
 * __Spider trap:__ a page (or group) that links only to itself. It absorbs all the probability.
 
-### Taxation `#Outcome4`
+### Taxation 
+`#Outcome4`
+
 With probability $\beta$ the surfer follows a link; with probability $1-\beta$ they __teleport__ to a random page ($\beta$ is usually 0.7 to 0.9):
+
 $$\mathbf{v}' = \beta M\mathbf{v} + \frac{1-\beta}{n}\mathbf{e}$$
+
 where $\mathbf{e}$ is a vector of 1's and $n$ is the number of pages. Know how to compute one iteration by hand.
 
-### Efficient storage `#Outcome1`
+### Efficient storage 
+`#Outcome1`
+
 * With billions of pages, $M$ has over $10^{18}$ entries, almost all 0.
 * Store only each link as (destination, $1/\text{out-degree}$): space grows with the number of links instead of $n^2$.
 * 500 sites with 5 links each: $500^2 = 250{,}000$ bytes for $M$ vs. $500\cdot 5\cdot 4 = 10{,}000$ bytes.
 
-### Topic-sensitive PageRank `#Outcome4`
+### Topic-sensitive PageRank 
+`#Outcome4`
+
 Bias the teleport toward a set $S$ of pages on the user's topic (e.g., "Diamondback" the snake, the bike or the baseball team):
+
 $$\mathbf{v}' = \beta M\mathbf{v} + \frac{1-\beta}{|S|}\mathbf{e_S}$$
+
 $\mathbf{e_S}$ has a 1 for each page in $S$ and 0 elsewhere.
 
 ## 7. TrustRank
-### Link spam and spam farms `#Outcome4`
+### Link spam and spam farms 
+`#Outcome4`
+
 * __Link spam__ raises a spam page's PageRank using a __spam farm__.
 * Three kinds of pages:
   1. __Inaccessible:__ the spammer can't affect them
@@ -199,16 +240,21 @@ $\mathbf{e_S}$ has a 1 for each page in $S$ and 0 elsewhere.
 
 $$y = \frac{x}{1-\beta^2} + \frac{\beta}{1+\beta}\frac{m}{n}$$
 
-  With $\beta = 0.85$, the accessible contribution is multiplied by about 3.6, and the farm adds about $0.46\,m/n$.
+With $\beta = 0.85$, the accessible contribution is multiplied by about 3.6, and the farm adds about $0.46\,m/n$.
 
-### TrustRank `#Outcome4`
+### TrustRank 
+`#Outcome4`
+
 * A topic-sensitive PageRank where the teleport set is a set of __trusted pages__. Trusted pages rarely link to spam.
 * Trusted sets: pages checked by humans, or controlled domains (.edu, .gov, .mil).
 * __Topic-sensitive PageRank vs. TrustRank:__ both bias the teleport, one toward topic pages and the other toward trusted pages.
 * Drawbacks: building the trusted set by hand is slow, and good pages not reachable from the trusted set get filtered out too.
 
-### Spam mass `#Outcome4` `#Outcome5`
+### Spam mass 
+`#Outcome4` `#Outcome5`
+
 $$\text{Spam Mass} = \frac{r - t}{r} = 1 - \frac{t}{r} \qquad r = \text{PageRank},\; t = \text{TrustRank}$$
+
 * Close to 1: very little trust, __likely spam__
 * Close to 0: most of the rank comes from trusted pages
 * Negative: TrustRank exceeds PageRank, a __trusted__ site

@@ -45,3 +45,8 @@ On this site, I have a number of resources, notes, and helps for you through the
     - Stochastic Gradient Descent
 - [Logistic Regression](./Notes/14_LogisticRegression.md)
     - [3080 Logistic Regression Notes](./Notes/14_LogisticRegression_from3080.md)
+
+## Exam Review Guides
+- [Exam 1 Review](./Notes/Exam1Review.md)
+- [Exam 2 Review](./Notes/Exam2Review.md)
+- [Exam 3 Review](./Notes/Exam3Review.md)

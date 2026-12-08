@@ -358,14 +358,15 @@ The following three examples demonstrate how one common hash function works, and
 > * If you want patient 186, take the modulus $f_h(186) = 186 \% 10 = 6$. The data is in bucket 6 for all lists.
 >   * `ID[6] = 186`, `name[6]`, `weight[6]`, ...
 
-### When two entries get the same index
-Sometimes, our hash function will cause two or more entries to receive the same hash-key. For example, $f_h(114) = 114\%10 = 4$ and $f_h(124) = 124\%10 = 4$. 
+### Collisions
+Sometimes, our hash function will cause two or more entries to receive the same hash-key. For example, $f_h(114) = 114\%10 = 4$ and $f_h(124) = 124\%10 = 4$. There are many ways we can handle this:
 
+#### Handling Collisions: Linear Probing
 We start by going to the bucket indicated by our hash-key, just as before. If that bucket is already filled, move to the next index. Sometimes, you may have to advance multiple indices before finding an empty bucket.
 
 When we recall the information, then the index from our hash-key becomes a starting point for a linear search. If the correct entry is in the bucket from our calculation, then no search is required. If the correct entry is not in the bucket from our calculation, then we look at the next bucket, then the next, and so on until we find the right information.
 
-*Example 2*:
+*Example 2 with Linear Probing*:
 
 This example is the same as example 1, but notice that some of the calculations repeat bucket numbers:
 > You have data for 10 patients that you want to store in the database.
@@ -396,7 +397,7 @@ This example is the same as example 1, but notice that some of the calculations 
 >   * The data is in bucket 8 for all lists.
 >   * `ID[8] = 276`, `name[8]`, `weight[8]`, ...
 
-### Tips on Hash Functions
+##### Tips on Hash Functions
 Because of the possibility of overlapping data from our hash function, there are a few tips that help to reduce this possibility.
 1. Make the array larger than it needs to be
     * If the array is larger, than that gives more possible results, reducing the chance for repeated hash-keys
@@ -409,8 +410,44 @@ Because of the possibility of overlapping data from our hash function, there are
 
     * Be sure to consider the case when the prime number $n$ is a factor in most values of your population. If this is the case, just choose a different prime number.
   
-  ### Hash Functions with Text
-  When we are dealing with text, we have to find a way to convert text into numberical values. A simple example would be to convert each letter in the text into its appropriate ASCII code.
+#### Handling Collisions: Chaining
+With chaining, we take our array (buckets) and turn each element into an array.
+
+$$[[], [], [], ...]$$
+
+When you have a hash-key that points to that value, you append the data to that sub-array.
+
+*Example 2 with Chaining*:
+
+This example is the same as example 1, but notice that some of the calculations repeat bucket numbers:
+> You have data for 10 patients that you want to store in the database.
+> * Their IDs are:
+>   * [245, 287, 261, 295, 233, 209, 276, 284, 260, 221]
+> * To determine the bucket to store the data in, take the modulus of each ID with the number of elements (10)
+>   * [5, 7, 1, 5, 6, 3, 6, 1, 4, 8]
+> * Store the data:
+>   * `ID = [[___], [___], [___], [___], [___], [245], [___], [___], [___], [___]]`
+>   * `ID = [[___], [___], [___], [___], [___], [245], [___], [287], [___], [___]]`
+>   * `ID = [[___], [261], [___], [___], [___], [245], [___], [287], [___], [___]]`
+>   * `ID = [[___], [261], [___], [___], [___], [245, 295], [___], [287], [___], [___]]`
+>   * `ID = [[___], [261], [233], [___], [___], [245, 295], [___], [287], [___], [___]]`
+>   * `ID = [[___], [261], [233], [___], [___], [245, 295], [___], [287], [___], [209]]`
+>   * `ID = [[___], [261], [233], [___], [___], [245, 295], [276], [287], [___], [209]]`
+>   * `ID = [[___], [261], [233], [284], [___], [245, 295], [276], [287], [___], [209]]`
+>   * `ID = [[260], [261], [233], [284], [___], [245, 295], [276], [287], [___], [209]]`
+>   * `ID = [[260], [261, 221], [233], [284], [___], [245, 295], [276], [287], [___], [209]]`
+
+Advantages to chaining:
+* Hash-key points directly to the cell
+* Minimizes the amount of linear probing
+
+Disadvantages to chaining:
+* Still have to do linear probing within each hash-key array
+* Memory usage is often much higher (almost 10 times that of linear probing)
+  * This difference in memory usage depends on the programming language. In C, it only nearly doubles the memory used.
+
+### Hash Functions with Text
+When we are dealing with text, we have to find a way to convert text into numberical values. A simple example would be to convert each letter in the text into its appropriate ASCII code.
 
 *Example 3*:
 
